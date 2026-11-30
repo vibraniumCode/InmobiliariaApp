@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f7f3" />
+    <meta name="description" content="Encontrá tu próximo hogar con Clave Propiedades." />
+    <title>Clave Propiedades — Encontrá tu lugar</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#inicio" aria-label="Clave Propiedades, inicio">
+        <span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 36 36"><path d="M22.8 5.5a10.2 10.2 0 1 0 7.2 17.4L35 28v4h-5v-4h-4v-4l-1.1-1.1A10.2 10.2 0 0 0 22.8 5.5Zm0 6.1a4.1 4.1 0 1 1 0 8.2 4.1 4.1 0 0 1 0-8.2Z" transform="translate(-3 -2)"/></svg></span>
+        <span>CLAVE<span class="brand-sub">PROPIEDADES</span></span>
+      </a>
+      <nav class="top-nav" aria-label="Navegación principal">
+        <button class="nav-link active" id="exploreNav" type="button">Explorar</button>
+        <button class="nav-link" id="favoritesNav" type="button">Favoritos <span class="fav-count" id="favCount">0</span></button>
+        <button class="nav-link" id="adminNav" type="button">Panel inmobiliario</button>
+      </nav>
+      <button class="header-contact" id="headerContact" type="button">Hablemos <span aria-hidden="true">↗</span></button>
+    </header>
+
+    <main>
+      <section class="hero" id="hero">
+        <div class="hero-inner">
+          <div class="hero-copy">
+            <div class="eyebrow"><span></span> TU PRÓXIMO CAPÍTULO EMPIEZA ACÁ</div>
+            <h1>Encontrá tu lugar<br />en el <em>mundo.</em></h1>
+            <p>Casas con historia, espacios para crecer y nuevas formas de sentirte en casa.</p>
+          </div>
+          <div class="hero-note"><span class="note-star">✳</span><span>Buenos Aires<br /><b>y alrededores</b></span></div>
+          <div class="search-panel" aria-label="Buscar propiedades">
+            <div class="operation-tabs" role="group" aria-label="Tipo de operación">
+              <button class="operation-tab active" data-operation="all" type="button">Todo</button>
+              <button class="operation-tab" data-operation="sale" type="button">Comprar</button>
+              <button class="operation-tab" data-operation="rent" type="button">Alquilar</button>
+            </div>
+            <div class="search-fields">
+              <label class="search-field"><span>UBICACIÓN</span><div class="input-wrap"><span aria-hidden="true">⌖</span><input id="locationFilter" placeholder="Barrio o localidad" /></div></label>
+              <label class="search-field"><span>TIPO DE PROPIEDAD</span><select id="typeFilter"><option value="all">Todas las propiedades</option><option>Departamento</option><option>Casa</option><option>PH</option><option>Local</option></select></label>
+              <label class="search-field price-field"><span>PRECIO MÁXIMO</span><select id="priceFilter"><option value="all">Sin límite</option><option value="100000">Hasta 100.000</option><option value="200000">Hasta 200.000</option><option value="500000">Hasta 500.000</option></select></label>
+              <button class="search-button" id="searchButton" type="button"><span aria-hidden="true">⌕</span> Buscar</button>
+            </div>
+          </div>
+        </div>
+        <div class="hero-orb orb-one"></div><div class="hero-orb orb-two"></div>
+      </section>
+
+      <section class="listing-section" id="listingSection">
+        <div class="section-top">
+          <div><div class="section-kicker"><span></span> SELECCIÓN CLAVE</div><h2 id="listingTitle">Propiedades destacadas</h2></div>
+          <div class="listing-controls"><span id="resultCount">0 propiedades</span><label class="sort-control">Ordenar por <select id="sortFilter"><option value="featured">Recomendadas</option><option value="price-low">Menor precio</option><option value="price-high">Mayor precio</option></select></label></div>
+        </div>
+        <div class="property-grid" id="propertyGrid"></div>
+        <div class="no-results" id="noResults" hidden><span>⌂</span><h3>No encontramos propiedades</h3><p>Probá cambiar la ubicación o los filtros de búsqueda.</p><button id="clearFilters" type="button">Limpiar filtros</button></div>
+      </section>
+
+      <section class="why-section" id="whySection">
+        <div class="why-title"><span class="section-kicker">CERCA EN CADA PASO</span><h2>Buscar casa debería<br /><em>sentirse bien.</em></h2></div>
+        <div class="why-card"><span>01</span><b>Escuchamos antes<br />de buscar.</b><p>Entendemos lo que necesitás para acercarte opciones que tengan sentido.</p></div>
+        <div class="why-card"><span>02</span><b>Conocemos cada<br />rincón.</b><p>Te acompañamos con información real de cada barrio y cada propiedad.</p></div>
+        <div class="why-card"><span>03</span><b>Seguimos hasta<br />la llave.</b><p>Te guiamos en cada paso, desde la primera visita hasta el cierre.</p></div>
+      </section>
+
+      <section class="admin-view" id="adminView" hidden>
+        <div class="admin-header"><div><div class="section-kicker"><span></span> ESPACIO DE TRABAJO</div><h1>Panel inmobiliario</h1><p>Administrá tus propiedades y seguí cada consulta desde un solo lugar.</p></div><button class="add-property-button" id="addPropertyButton" type="button"><span>＋</span> Nueva propiedad</button></div>
+        <div class="metric-grid" id="metricGrid"></div>
+        <div class="admin-tabs"><button class="admin-tab active" data-admin-tab="properties" type="button">Propiedades</button><button class="admin-tab" data-admin-tab="inquiries" type="button">Consultas <span id="inquiryCount">0</span></button></div>
+        <div class="admin-table-wrap" id="adminTableWrap"></div>
+      </section>
+
+      <section class="cta-band" id="ctaBand"><div><span class="section-kicker">¿PENSANDO EN VENDER O ALQUILAR?</span><h2>Tu propiedad merece<br />una buena historia.</h2></div><button id="listPropertyCta" type="button">Hablemos de tu propiedad <span>↗</span></button></section>
+    </main>
+
+    <footer class="footer"><a class="brand footer-brand" href="#inicio"><span class="brand-icon" aria-hidden="true">⌂</span><span>CLAVE<span class="brand-sub">PROPIEDADES</span></span></a><span>Buenos Aires · Argentina</span><span>© 2026 Clave Propiedades</span></footer>
+
+    <div class="modal-backdrop" id="modalBackdrop" hidden><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><button class="dialog-close" id="closeDialog" type="button" aria-label="Cerrar">×</button><div id="dialogContent"></div></section></div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
