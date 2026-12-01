@@ -221,3 +221,92 @@ button:focus-visible { outline: 2px solid #788d6b; outline-offset: 3px; }
 .property-title { display: block; width: 100%; margin: 7px 0 6px; padding: 0; border: 0; appearance: none; background: transparent; color: #29382f; font: 600 15px/1.3 Manrope,sans-serif; letter-spacing: -.025em; text-align: left; cursor: pointer; }
 .property-title:hover { color: #8e654e; }
 .detail-link,.table-action,.no-results button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; line-height: 1.2; }
+
+/* Copiloto inmobiliario: bandeja asistida con aprobación humana. */
+.admin-table-wrap.copilot-wrap { overflow: visible; margin-top: 18px; border: 0; background: transparent; }
+.copilot-shell { display: grid; gap: 15px; }
+.copilot-banner { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 21px 23px; border: 1px solid #dfe7dc; border-radius: 8px; background: linear-gradient(105deg,#f0f4eb,#f8faf5); }
+.assistant-eyebrow { display: flex; align-items: center; gap: 7px; color: #75896a; font: 700 8px Manrope,sans-serif; letter-spacing: .15em; }
+.assistant-spark { color: #a77d45; font-size: 15px; }
+.copilot-banner h2 { margin: 7px 0 5px; color: #2f4637; font: 600 22px Manrope,sans-serif; letter-spacing: -.05em; }
+.copilot-banner p { margin: 0; color: #7e8c80; font-size: 10px; }
+.human-control { display: grid; grid-template-columns: 28px 1fr; align-items: center; gap: 2px 9px; min-width: 215px; padding: 12px 14px; border: 1px solid #dce6d4; border-radius: 6px; background: #fff; }
+.human-control > span { display: grid; width: 24px; height: 24px; grid-row: span 2; place-items: center; border-radius: 50%; background: #eaf1e3; color: #5d7953; font-size: 13px; }
+.human-control strong { color: #415943; font-size: 9px; }
+.human-control small { color: #8c988b; font-size: 8px; }
+.copilot-layout { display: grid; grid-template-columns: minmax(240px,.78fr) minmax(0,1.65fr); gap: 15px; align-items: start; }
+.inbox-panel,.lead-workbench { min-width: 0; border: 1px solid #e2e8e0; border-radius: 8px; background: #fff; }
+.inbox-heading { display: flex; align-items: center; justify-content: space-between; padding: 17px 16px 12px; border-bottom: 1px solid #edf0eb; }
+.inbox-heading .section-kicker { display: block; font-size: 7px; }
+.inbox-heading h3 { margin: 5px 0 0; color: #33473a; font: 600 17px Manrope,sans-serif; letter-spacing: -.04em; }
+.inbox-total { display: grid; min-width: 25px; height: 25px; place-items: center; border-radius: 50%; background: #eef2e9; color: #60745b; font-size: 9px; font-weight: 700; }
+.inbox-list { max-height: 590px; overflow: auto; padding: 0 8px; }
+.inbox-item { display: block; width: 100%; padding: 13px 10px; border: 0; border-bottom: 1px solid #edf0eb; border-left: 2px solid transparent; appearance: none; background: #fff; color: #35473a; text-align: left; cursor: pointer; transition: background .15s,border-color .15s; }
+.inbox-item:hover { background: #f8faf6; }
+.inbox-item.selected { border-left-color: #748c65; background: #f2f6ee; }
+.inbox-item-top,.inbox-item-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.inbox-item-top strong { overflow: hidden; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.inbox-item-property { display: block; overflow: hidden; margin: 6px 0 8px; color: #87948a; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+.inbox-item-bottom { color: #89958b; font-size: 8px; }
+.priority-dot { width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: #8ba37a; }
+.priority-dot.priority-high { background: #cb7c5f; }
+.priority-dot.priority-owner { background: #b49354; }
+.priority-pill { display: inline-flex; align-items: center; justify-content: center; padding: 6px 9px; border-radius: 50px; font-size: 8px; font-weight: 700; white-space: nowrap; }
+.priority-pill.priority-high { background: #faeee8; color: #a85e43; }
+.priority-pill.priority-owner { background: #f6f1e4; color: #92713d; }
+.priority-pill.priority-normal { background: #edf2e9; color: #607756; }
+.lead-workbench { padding: 20px; }
+.workbench-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; padding-bottom: 15px; border-bottom: 1px solid #edf0eb; }
+.workbench-header h2 { margin: 7px 0 3px; color: #304438; font: 600 20px Manrope,sans-serif; letter-spacing: -.05em; }
+.workbench-header p { margin: 0; color: #7e8b82; font-size: 10px; }
+.lead-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 14px 0; border-bottom: 1px solid #edf0eb; }
+.lead-facts div { display: grid; gap: 4px; }
+.lead-facts span,.lead-property small { color: #98a197; font: 700 7px Manrope,sans-serif; letter-spacing: .1em; }
+.lead-facts strong { color: #495b4d; font-size: 10px; font-weight: 600; }
+.lead-facts small { color: #909b92; font-size: 9px; }
+.lead-property { display: flex; align-items: center; gap: 10px; margin: 12px 0; padding: 11px; border-radius: 6px; background: #f5f7f2; }
+.lead-property-icon { display: grid; width: 31px; height: 31px; flex: 0 0 31px; place-items: center; border-radius: 5px; background: #e5ecdf; color: #5c7652; font-size: 17px; }
+.lead-property > span:last-child { display: grid; gap: 4px; }
+.lead-property strong { color: #405444; font-size: 10px; }
+.lead-property small:last-child { font: 400 8px "DM Sans",sans-serif; letter-spacing: 0; }
+.message-block { margin: 14px 0; padding: 12px 13px; border: 1px solid #ebefea; border-radius: 6px; background: #fbfcfa; }
+.message-label { color: #8f9c91; font: 700 7px Manrope,sans-serif; letter-spacing: .12em; }
+.message-block p { margin: 7px 0 0; color: #57665b; font-size: 10px; line-height: 1.6; }
+.draft-block { padding: 13px; border: 1px solid #e2e8dc; border-radius: 6px; background: #f7f9f4; }
+.draft-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.draft-heading > div { display: flex; align-items: center; gap: 8px; }
+.draft-heading .assistant-spark { font-size: 17px; }
+.draft-heading > div > div { display: grid; gap: 3px; }
+.draft-heading strong { color: #425540; font-size: 10px; }
+.draft-heading small { color: #8a9789; font-size: 8px; }
+.draft-tag { padding: 5px 7px; border-radius: 3px; background: #e9efe1; color: #718365; font: 700 7px Manrope,sans-serif; letter-spacing: .09em; }
+#assistantDraft { width: 100%; min-height: 100px; resize: vertical; padding: 10px; border: 1px solid #dfe6da; border-radius: 5px; outline: 0; background: #fff; color: #4d5d50; font: 10px/1.6 "DM Sans",sans-serif; }
+#assistantDraft:focus { border-color: #90a582; box-shadow: 0 0 0 3px #90a58218; }
+.demo-disclaimer { margin: 7px 0 0; color: #929c90; font-size: 8px; line-height: 1.5; }
+.workbench-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.approve-draft-button,.record-visit-button { display: inline-flex; min-height: 37px; align-items: center; justify-content: center; padding: 0 13px; border: 1px solid #304a3b; border-radius: 5px; background: #304a3b; color: #fff; font-size: 9px; font-weight: 600; cursor: pointer; }
+.approve-draft-button:hover:not(:disabled) { background: #42604c; }
+.approve-draft-button:disabled { background: #e8eee4; border-color: #dbe4d4; color: #60745b; cursor: default; }
+.record-visit-button { border-color: #d9e2d6; background: #fff; color: #51674f; }
+.record-visit-button:hover { background: #f4f7f1; }
+.approved-note { margin: 9px 0 0; color: #728267; font-size: 8px; line-height: 1.5; }
+.inbox-empty { padding: 28px 14px; color: #849087; font-size: 10px; text-align: center; }
+.empty-copilot { display: flex; min-height: 300px; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.empty-spark { color: #92a47f; font-size: 29px; }
+.empty-copilot h2 { margin: 10px 0 5px; color: #405442; font: 600 18px Manrope,sans-serif; }
+.empty-copilot p { color: #7e8b82; font-size: 10px; }
+@media (max-width: 950px) {
+  .copilot-layout { grid-template-columns: minmax(200px,.8fr) minmax(0,1.4fr); }
+  .human-control { min-width: 185px; }
+}
+@media (max-width: 680px) {
+  .copilot-banner { align-items: flex-start; flex-direction: column; padding: 17px; }
+  .copilot-banner h2 { font-size: 20px; }
+  .human-control { width: 100%; min-width: 0; }
+  .copilot-layout { grid-template-columns: 1fr; }
+  .inbox-list { display: flex; max-height: none; overflow-x: auto; padding: 8px; }
+  .inbox-item { min-width: 195px; border-right: 1px solid #edf0eb; border-bottom: 0; }
+  .lead-workbench { padding: 15px; }
+  .workbench-actions { flex-direction: column; }
+  .approve-draft-button,.record-visit-button { width: 100%; }
+}

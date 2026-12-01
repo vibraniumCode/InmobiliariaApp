@@ -36,7 +36,7 @@ const keys = {
   inquiries: 'clave-inquiries-v1',
   favorites: 'clave-favorites-v1',
 };
-const state = { view: 'explore', operation: 'all', adminTab: 'properties', activePropertyId: null };
+const state = { view: 'explore', operation: 'all', adminTab: 'copilot', activePropertyId: null, selectedInquiryId: null };
 const $ = (id) => document.getElementById(id);
 const escapeHTML = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 const safeImage = (value) => typeof value === 'string' && /^https:\/\//i.test(value) ? value : propertySeed[0].image;
@@ -126,13 +126,16 @@ function renderAdmin() {
   const published = properties.filter((property) => property.published !== false).length;
   const visits = inquiries.filter((item) => item.kind === 'visit').length;
   const ownerContacts = inquiries.filter((item) => item.kind === 'owner').length;
+  const pending = inquiries.filter((item) => !['Contactado', 'Visita coordinada', 'Cerrado'].includes(item.status)).length;
   $('metricGrid').innerHTML = [
     ['Propiedades publicadas', published, 'Avisos visibles en la búsqueda'],
-    ['Consultas recibidas', inquiries.length, 'Interesados registrados en esta demo'],
-    ['Visitas solicitadas', visits, 'Pedidos para conocer propiedades'],
+    ['Por revisar', pending, 'Consultas que esperan un próximo paso'],
+    ['Visitas solicitadas', visits, 'Interés concreto en conocer un inmueble'],
     ['Nuevas captaciones', ownerContacts, 'Propietarios que quieren conversar'],
   ].map(([label, value, note]) => `<article class="metric-card"><span>${label}</span><strong>${value}</strong><small>${note}</small></article>`).join('');
   $('inquiryCount').textContent = String(inquiries.length);
+  $('copilotPendingCount').textContent = String(pending);
+  $('adminTableWrap').classList.toggle('copilot-wrap', state.adminTab === 'copilot');
   if (state.adminTab === 'properties') {
     $('adminTableWrap').innerHTML = properties.length ? `<table class="admin-table"><thead><tr><th>Propiedad</th><th>Operación</th><th>Ubicación</th><th>Precio</th><th>Estado</th><th>Acción</th></tr></thead><tbody>${properties.map((property) => `<tr>
       <td>${escapeHTML(property.title)}<span class="table-sub">${escapeHTML(property.type)} · ${Number(property.area) || 0} m²</span></td>
@@ -140,15 +143,78 @@ function renderAdmin() {
       <td><span class="status-pill ${property.published === false ? 'paused' : ''}">${property.published === false ? 'Pausada' : 'Publicada'}</span></td>
       <td><button class="table-action" type="button" data-toggle-property="${escapeHTML(property.id)}">${property.published === false ? 'Publicar' : 'Pausar aviso'}</button></td>
     </tr>`).join('')}</tbody></table>` : '<div class="empty-state">Todavía no cargaste propiedades.</div>';
-  } else {
+  } else if (state.adminTab === 'inquiries') {
     const sorted = inquiries.slice().sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
     $('adminTableWrap').innerHTML = sorted.length ? `<table class="admin-table"><thead><tr><th>Interesado</th><th>Consulta</th><th>Propiedad</th><th>Contacto</th><th>Fecha</th><th>Seguimiento</th></tr></thead><tbody>${sorted.map((item) => `<tr>
       <td>${escapeHTML(item.name)}<span class="table-sub">${escapeHTML(item.kind === 'visit' ? 'Solicita visita' : item.kind === 'owner' ? 'Quiere publicar' : 'Consulta general')}</span></td>
       <td>${item.kind === 'visit' ? 'Visita' : item.kind === 'owner' ? 'Captación' : 'Contacto'}</td><td>${escapeHTML(item.propertyTitle || 'Consulta a la inmobiliaria')}</td>
       <td>${escapeHTML(item.phone)}<span class="table-sub">${escapeHTML(item.email || '')}</span></td><td>${formatDate(String(item.createdAt || '').slice(0,10))}</td>
-      <td><select class="lead-status" data-lead-status="${escapeHTML(item.id)}"><option ${item.status === 'Nuevo' ? 'selected' : ''}>Nuevo</option><option ${item.status === 'Contactado' ? 'selected' : ''}>Contactado</option><option ${item.status === 'Visita coordinada' ? 'selected' : ''}>Visita coordinada</option><option ${item.status === 'Cerrado' ? 'selected' : ''}>Cerrado</option></select></td>
+      <td><select class="lead-status" data-lead-status="${escapeHTML(item.id)}"><option ${item.status === 'Nuevo' ? 'selected' : ''}>Nuevo</option><option ${item.status === 'Listo para enviar' ? 'selected' : ''}>Listo para enviar</option><option ${item.status === 'Contactado' ? 'selected' : ''}>Contactado</option><option ${item.status === 'Visita coordinada' ? 'selected' : ''}>Visita coordinada</option><option ${item.status === 'Cerrado' ? 'selected' : ''}>Cerrado</option></select></td>
     </tr>`).join('')}</tbody></table>` : '<div class="empty-state">Todavía no hay consultas. Cuando alguien escriba desde un aviso, aparecerá acá.</div>';
+  } else {
+    renderCopilot(inquiries);
   }
+}
+
+function inquiryKindLabel(inquiry) {
+  if (inquiry.kind === 'visit') return 'Quiere coordinar una visita';
+  if (inquiry.kind === 'owner') return 'Quiere publicar una propiedad';
+  return 'Consulta de búsqueda';
+}
+
+function inquiryPriority(inquiry) {
+  if (inquiry.kind === 'visit') return { label: 'Alta', className: 'priority-high' };
+  if (inquiry.kind === 'owner') return { label: 'Captación', className: 'priority-owner' };
+  return { label: 'Normal', className: 'priority-normal' };
+}
+
+function suggestedReply(inquiry) {
+  if (inquiry.draftReply) return inquiry.draftReply;
+  const firstName = String(inquiry.name || '').trim().split(/\s+/)[0] || 'Hola';
+  if (inquiry.kind === 'visit') {
+    const property = inquiry.propertyTitle ? ` por ${inquiry.propertyTitle}` : '';
+    const date = inquiry.visitDate ? ` Vi que te gustaría visitarla el ${formatDate(inquiry.visitDate)}.` : '';
+    return `¡Hola ${firstName}! Gracias por consultar${property}.${date} Estoy revisando disponibilidad para coordinar la visita. ¿Qué horario te queda cómodo?`;
+  }
+  if (inquiry.kind === 'owner') {
+    return `¡Hola ${firstName}! Gracias por pensar en nosotros para tu propiedad. Nos gustaría conocerla y conversar sobre tus objetivos. ¿En qué zona está y cuándo te queda cómodo que hablemos?`;
+  }
+  return `¡Hola ${firstName}! Gracias por escribirnos. Para acercarte opciones que encajen con lo que buscás, ¿me contás qué zonas, tipo de propiedad y presupuesto tenés en mente?`;
+}
+
+function renderCopilot(inquiries = getInquiries()) {
+  const sorted = inquiries.slice().sort((a, b) => {
+    const aDone = ['Contactado', 'Visita coordinada', 'Cerrado'].includes(a.status) ? 1 : 0;
+    const bDone = ['Contactado', 'Visita coordinada', 'Cerrado'].includes(b.status) ? 1 : 0;
+    const aVisit = a.kind === 'visit' ? 0 : 1;
+    const bVisit = b.kind === 'visit' ? 0 : 1;
+    return aDone - bDone || aVisit - bVisit || String(b.createdAt).localeCompare(String(a.createdAt));
+  });
+  if (!sorted.some((lead) => lead.id === state.selectedInquiryId)) state.selectedInquiryId = sorted[0]?.id || null;
+  const selected = sorted.find((lead) => lead.id === state.selectedInquiryId);
+  const queue = sorted.map((lead) => {
+    const priority = inquiryPriority(lead);
+    const pending = !['Contactado', 'Visita coordinada', 'Cerrado'].includes(lead.status);
+    return `<button class="inbox-item ${lead.id === state.selectedInquiryId ? 'selected' : ''}" type="button" data-select-inquiry="${escapeHTML(lead.id)}">
+      <span class="inbox-item-top"><strong>${escapeHTML(lead.name)}</strong><span class="priority-dot ${priority.className}"></span></span>
+      <span class="inbox-item-property">${escapeHTML(lead.propertyTitle || 'Búsqueda / consulta general')}</span>
+      <span class="inbox-item-bottom"><span>${pending ? 'Pendiente' : escapeHTML(lead.status)}</span><span>${formatDate(String(lead.createdAt || '').slice(0,10))}</span></span>
+    </button>`;
+  }).join('');
+  const detail = selected ? (() => {
+    const priority = inquiryPriority(selected);
+    const property = getProperties().find((item) => item.id === selected.propertyId);
+    return `<article class="lead-workbench">
+      <div class="workbench-header"><div><span class="assistant-eyebrow"><span class="assistant-spark">✳</span> COPILOTO · DEMO</span><h2>${escapeHTML(selected.name)}</h2><p>${escapeHTML(inquiryKindLabel(selected))}</p></div><span class="priority-pill ${priority.className}">${priority.label}</span></div>
+      <div class="lead-facts"><div><span>CONTACTO</span><strong>${escapeHTML(selected.phone)}</strong>${selected.email ? `<small>${escapeHTML(selected.email)}</small>` : ''}</div><div><span>RECIBIDO</span><strong>${formatDate(String(selected.createdAt || '').slice(0,10))}</strong></div></div>
+      ${selected.propertyTitle ? `<div class="lead-property"><span class="lead-property-icon">⌂</span><span><small>PROPIEDAD CONSULTADA</small><strong>${escapeHTML(selected.propertyTitle)}</strong>${property ? `<small>${escapeHTML(property.neighborhood)} · ${money(property.price, property.currency)}</small>` : ''}</span></div>` : ''}
+      <div class="message-block"><span class="message-label">MENSAJE RECIBIDO</span><p>${escapeHTML(selected.message || 'La persona dejó sus datos para que nos comuniquemos.')}</p></div>
+      <div class="draft-block"><div class="draft-heading"><div><span class="assistant-spark">✳</span><div><strong>Borrador de respuesta</strong><small>Revisalo y editá antes de aprobar</small></div></div><span class="draft-tag">SUGERENCIA</span></div><textarea id="assistantDraft" data-draft-id="${escapeHTML(selected.id)}" rows="5">${escapeHTML(suggestedReply(selected))}</textarea><p class="demo-disclaimer">Este prototipo usa reglas de ejemplo. No hay IA conectada y no se envía ningún mensaje.</p></div>
+      <div class="workbench-actions"><button class="approve-draft-button" type="button" data-approve-draft="${escapeHTML(selected.id)}" ${selected.draftApproved ? 'disabled' : ''}>${selected.draftApproved ? 'Borrador aprobado' : 'Aprobar borrador'}</button>${selected.kind === 'visit' ? `<button class="record-visit-button" type="button" data-record-visit="${escapeHTML(selected.id)}">Registrar visita coordinada</button>` : ''}</div>
+      ${selected.draftApproved ? '<p class="approved-note">Aprobado en la demo; el equipo todavía debe enviarlo por su canal habitual.</p>' : ''}
+    </article>`;
+  })() : '<article class="lead-workbench empty-copilot"><span class="empty-spark">✳</span><h2>Tu bandeja está lista.</h2><p>Las consultas nuevas aparecerán acá con un borrador para revisar.</p><span class="demo-disclaimer">Las consultas de prueba se cargan al abrir la demo por primera vez.</span></article>';
+  $('adminTableWrap').innerHTML = `<section class="copilot-shell"><div class="copilot-banner"><div><span class="assistant-eyebrow"><span class="assistant-spark">✳</span> COPILOTO INMOBILIARIO</span><h2>Que ninguna consulta se enfríe.</h2><p>Priorizá interesados y prepará el próximo paso sin perder el control.</p></div><div class="human-control"><span>✓</span><strong>Siempre decidís vos</strong><small>El copiloto sugiere; el equipo aprueba.</small></div></div><div class="copilot-layout"><aside class="inbox-panel"><div class="inbox-heading"><div><span class="section-kicker">BANDEJA DE ENTRADA</span><h3>Consultas</h3></div><span class="inbox-total">${sorted.length}</span></div>${sorted.length ? `<div class="inbox-list">${queue}</div>` : '<div class="inbox-empty">Sin consultas por ahora.</div>'}</aside>${detail}</div></section>`;
 }
 
 function setView(view) {
@@ -310,10 +376,42 @@ $('propertyGrid').addEventListener('click', (event) => {
 $('adminView').addEventListener('click', (event) => {
   const tab = event.target.closest('[data-admin-tab]');
   const toggle = event.target.closest('[data-toggle-property]');
+  const selectLead = event.target.closest('[data-select-inquiry]');
+  const approveDraft = event.target.closest('[data-approve-draft]');
+  const recordVisit = event.target.closest('[data-record-visit]');
   if (tab) {
     state.adminTab = tab.dataset.adminTab;
     document.querySelectorAll('.admin-tab').forEach((button) => button.classList.toggle('active', button === tab));
     renderAdmin();
+  }
+  if (selectLead) {
+    state.selectedInquiryId = selectLead.dataset.selectInquiry;
+    renderAdmin();
+  }
+  if (approveDraft) {
+    const inquiries = getInquiries();
+    const lead = inquiries.find((item) => item.id === approveDraft.dataset.approveDraft);
+    if (lead) {
+      lead.draftApproved = true;
+      lead.status = 'Listo para enviar';
+      lead.draftApprovedAt = new Date().toISOString();
+      if (save(keys.inquiries, inquiries)) {
+        renderAdmin();
+        showToast('Borrador aprobado en la demo; no se envió.');
+      }
+    }
+  }
+  if (recordVisit) {
+    const inquiries = getInquiries();
+    const lead = inquiries.find((item) => item.id === recordVisit.dataset.recordVisit);
+    if (lead) {
+      lead.status = 'Visita coordinada';
+      lead.visitRecordedAt = new Date().toISOString();
+      if (save(keys.inquiries, inquiries)) {
+        renderAdmin();
+        showToast('Seguimiento actualizado en la demo.');
+      }
+    }
   }
   if (toggle) {
     const properties = getProperties();
@@ -326,7 +424,20 @@ $('adminView').addEventListener('change', (event) => {
   if (!select) return;
   const inquiries = getInquiries();
   const item = inquiries.find((lead) => lead.id === select.dataset.leadStatus);
-  if (item) { item.status = select.value; save(keys.inquiries, inquiries); showToast('Seguimiento actualizado.'); }
+  if (item) { item.status = select.value; item.draftApproved = select.value === 'Listo para enviar'; save(keys.inquiries, inquiries); renderAdmin(); showToast('Seguimiento actualizado.'); }
+});
+$('adminView').addEventListener('input', (event) => {
+  const draft = event.target.closest('[data-draft-id]');
+  if (!draft) return;
+  const inquiries = getInquiries();
+  const lead = inquiries.find((item) => item.id === draft.dataset.draftId);
+  if (!lead) return;
+  lead.draftReply = draft.value;
+  if (lead.draftApproved) {
+    lead.draftApproved = false;
+    lead.status = 'Nuevo';
+  }
+  save(keys.inquiries, inquiries);
 });
 $('addPropertyButton').addEventListener('click', showPropertyForm);
 $('listPropertyCta').addEventListener('click', () => showContact('owner'));
@@ -342,6 +453,19 @@ $('modalBackdrop').addEventListener('submit', (event) => {
 document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !$('modalBackdrop').hidden) closeDialog(); });
 
 if (localStorage.getItem(keys.properties) === null) save(keys.properties, propertySeed);
+if (localStorage.getItem(keys.inquiries) === null) {
+  const relativeDate = (days) => {
+    const date = new Date();
+    date.setDate(date.getDate() + days);
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  };
+  const relativeTime = (minutes) => new Date(Date.now() - minutes * 60 * 1000).toISOString();
+  save(keys.inquiries, [
+    { id: 'demo-lead-1', kind: 'visit', name: 'Sofía Benítez', phone: '11 0000 0001', email: 'sofia.ejemplo@correo.test', message: 'Hola, me interesa la casa. ¿Podemos coordinar una visita para esta semana? También quería consultar si aceptan mascota.', propertyId: 'c-102', propertyTitle: 'Casa patio', visitDate: relativeDate(1), status: 'Nuevo', createdAt: relativeTime(18) },
+    { id: 'demo-lead-2', kind: 'general', name: 'Tomás Acosta', phone: '11 0000 0002', email: 'tomas.ejemplo@correo.test', message: 'Busco un departamento de dos ambientes en Belgrano o cerca, con balcón. ¿Tienen algo disponible para alquiler?', propertyId: 'c-104', propertyTitle: 'Balcón sobre el verde', status: 'Nuevo', createdAt: relativeTime(75) },
+    { id: 'demo-lead-3', kind: 'owner', name: 'Mariana López', phone: '11 0000 0003', email: 'mariana.ejemplo@correo.test', message: 'Quiero poner en alquiler mi departamento de tres ambientes en Caballito. ¿Cómo trabajan?', status: 'Nuevo', createdAt: relativeTime(210) },
+  ]);
+}
 getPriceOptions();
 renderCards();
 renderAdmin();
